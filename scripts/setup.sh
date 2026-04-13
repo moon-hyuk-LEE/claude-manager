@@ -57,10 +57,10 @@ else
   echo "[i] codex/.codex 없음, 스킵"
 fi
 
-# ─── 4. .env → Windows 사용자 환경변수 등록 ────────────────────────────────────
+# ─── 4. MCP 서버 등록 ─────────────────────────────────────────────────────────
 echo ""
-echo "--- 환경변수 등록 ---"
-bash "$SCRIPT_DIR/register-env.sh"
+echo "--- MCP 서버 등록 ---"
+bash "$SCRIPT_DIR/add-mcp.sh"
 
 echo ""
 echo "=== Setup 완료 ==="

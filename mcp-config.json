@@ -1,0 +1,35 @@
+{
+  "mcpServers": {
+    "mysql": {
+      "type": "stdio",
+      "command": "npx.cmd",
+      "args": ["-y", "@benborla29/mcp-server-mysql"],
+      "env": {
+        "MYSQL_HOST": "${MYSQL_HOST}",
+        "MYSQL_PORT": "${MYSQL_PORT}",
+        "MYSQL_USER": "${MYSQL_USER}",
+        "MYSQL_PASS": "${MYSQL_PASS}"
+      }
+    },
+    "notion": {
+      "type": "stdio",
+      "command": "npx.cmd",
+      "args": ["-y", "@notionhq/notion-mcp-server"],
+      "env": {
+        "NOTION_TOKEN": "${NOTION_TOKEN}"
+      }
+    },
+    "context7": {
+      "type": "stdio",
+      "command": "npx.cmd",
+      "args": ["-y", "@upstash/context7-mcp"],
+      "env": {}
+    },
+    "repomix": {
+      "type": "stdio",
+      "command": "npx.cmd",
+      "args": ["-y", "repomix", "--mcp"],
+      "env": {}
+    }
+  }
+}

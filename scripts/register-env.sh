@@ -7,6 +7,21 @@ ENV_FILE="$REPO_DIR/.env"
 
 echo "=== 환경변수 등록 ==="
 
+# ─── Claude Code 프로세스 감지 및 종료 ────────────────────────────────────────
+CLAUDE_PROCS=$(tasklist 2>/dev/null | grep -i "Claude.exe" || true)
+if [ -n "$CLAUDE_PROCS" ]; then
+  echo "[!] 실행 중인 Claude Code 프로세스가 감지되었습니다:"
+  echo "$CLAUDE_PROCS"
+  echo ""
+  read -r -p "환경변수 적용을 위해 Claude Code를 종료하시겠습니까? [y/N] " confirm
+  if [[ "$confirm" =~ ^[Yy]$ ]]; then
+    taskkill /F /IM "Claude.exe" 2>/dev/null && echo "[v] Claude Code 종료 완료" || echo "[!] 종료 실패"
+  else
+    echo "[i] Claude Code를 종료하지 않았습니다. 환경변수 적용을 위해 수동으로 재시작하세요."
+  fi
+  echo ""
+fi
+
 if [ ! -f "$ENV_FILE" ]; then
   cp "$REPO_DIR/.env.example" "$ENV_FILE"
   echo "[!] .env 파일이 없어 .env.example에서 복사했습니다."
