@@ -1,6 +1,7 @@
 ---
 name: python-convention
 description: Python 코드 작성 시 따라야 할 컨벤션과 모범 사례. Python 파일 작성, 리뷰, 리팩터링 시 사용.
+user-invocable: false
 ---
 
 Python 코드를 작성할 때 아래 컨벤션을 반드시 따르세요.

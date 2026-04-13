@@ -60,23 +60,7 @@ fi
 # ─── 4. .env → Windows 사용자 환경변수 등록 ────────────────────────────────────
 echo ""
 echo "--- 환경변수 등록 ---"
-ENV_FILE="$REPO_DIR/.env"
-if [ ! -f "$ENV_FILE" ]; then
-  cp "$REPO_DIR/.env.example" "$ENV_FILE"
-  echo "[!] .env 파일이 없어 .env.example에서 복사했습니다."
-  echo "    $ENV_FILE 을 열어 실제 값으로 채운 후 setup.sh를 다시 실행하세요."
-else
-  count=0
-  while IFS='=' read -r key value; do
-    [[ "$key" =~ ^#|^[[:space:]]*$ ]] && continue
-    [ -z "$value" ] && continue
-    powershell -Command "[System.Environment]::SetEnvironmentVariable('$key', '$value', 'User')" 2>/dev/null \
-      && echo "[v] $key 등록 완료" \
-      && ((count++)) \
-      || echo "[!] $key 등록 실패"
-  done < "$ENV_FILE"
-  echo "[v] 총 $count 개 환경변수 등록 완료 (새 터미널을 열어야 적용됩니다)"
-fi
+bash "$SCRIPT_DIR/register-env.sh"
 
 echo ""
 echo "=== Setup 완료 ==="
