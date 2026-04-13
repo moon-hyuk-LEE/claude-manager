@@ -6,15 +6,28 @@
 
 ```
 claude-manager/
-  .claude/
-    settings.json        # 전역 설정 (hooks, plugins, statusLine 등)
-    settings.local.json  # 머신별 오버라이드 (gitignore)
-  .codex/
-    config.tmol        
-    config.local.toml
-  .mcp.json              # 실제 MCP 설정 - API 키 포함 (gitignore)
-  .mcp.json.example      # MCP 설정 템플릿
-  .gitignore             # whitelist 방식
+  .claude/                   # ~/.claude 심볼릭 링크 대상
+    CLAUDE.md                # 전역 rules & 워크플로우
+    .claudeignore
+    settings.json            # 전역 설정 (plugins, statusLine 등)
+    settings.local.json      # 머신별 오버라이드 (gitignore)
+    skills/                  # 커스텀 skills
+      python-convention/
+      ts-convention/
+      sync-mcp/
+    rules/                   # 추가 rules (code-style 등)
+  .codex/                    # ~/.codex 심볼릭 링크 대상
+    AGENTS.md
+    config.toml
+  mcp-config.json            # MCP 서버 정의 (env var 참조, 커밋됨)
+  .env.example               # 환경변수 템플릿
+  .env                       # 실제 환경변수 (gitignore)
+  scripts/
+    setup.sh                 # 심볼릭 링크 생성 + MCP 등록
+    add-mcp.sh               # mcp-config.json → ~/.claude.json 병합
+    register-env.sh          # .env → Windows 환경변수 등록
+  docs/shared/               # 공유 문서
+  .gitignore                 # whitelist 방식
 ```
 
 ---
@@ -54,16 +67,29 @@ cd claude-manager
 
 > 개발자 모드 없이 실행하면 심볼릭 링크 생성이 실패합니다. 관리자 PowerShell에서 실행하는 것으로 대체 가능합니다.
 
-### 4. setup.sh 실행
+### 4. 환경변수 등록
+
+`.env.example`을 `.env`로 복사 후 실제 값 입력:
+```bash
+cp .env.example .env
+# .env 편집 후 실제 값 입력
+```
+
+Windows 사용자 환경변수로 등록 (Claude Code가 읽음):
+```bash
+bash scripts/register-env.sh
+```
+
+### 5. setup.sh 실행
 
 ```bash
-bash setup.sh
+bash scripts/setup.sh
 ```
 
 자동으로 처리되는 항목:
-- `~/.claude` → repo `.claude/` 디렉토리 심볼릭 링크 생성
-- 기존 디렉토리가 있으면 먼저 삭제 필요 (스크립트가 안내)
-- `.env` 없으면 `.env.example`에서 자동 복사 후 실제 값 입력 안내
+- `~/.claude` → repo `.claude/` 심볼릭 링크 생성
+- `~/.codex` → repo `.codex/` 심볼릭 링크 생성 (디렉토리 존재 시)
+- `mcp-config.json`의 MCP 서버들을 `~/.claude.json`에 병합 (`add-mcp.sh` 호출)
 
 연결 확인:
 ```bash
@@ -74,6 +100,34 @@ ls -la ~ | grep .claude
 
 ---
 
+## MCP 서버 설정
+
+`mcp-config.json`에 서버를 정의합니다. 환경변수는 `${VAR}` 형태로 참조합니다:
+
+```json
+{
+  "mcpServers": {
+    "notion": {
+      "type": "stdio",
+      "command": "npx.cmd",
+      "args": ["-y", "@notionhq/notion-mcp-server"],
+      "env": {
+        "NOTION_TOKEN": "${NOTION_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+`mcp-config.json`은 커밋됩니다. 실제 값은 `.env`에서 관리합니다.
+
+등록 (`.env` 로드 후 `~/.claude.json`에 병합):
+```bash
+bash scripts/add-mcp.sh
+```
+
+---
+
 ## 플러그인 추가
 
 `.claude/settings.json`의 `enabledPlugins`에 추가:
@@ -81,29 +135,10 @@ ls -la ~ | grep .claude
 ```json
 {
   "enabledPlugins": {
-    "superpowers@claude-plugins-official": true,
-    "notion@claude-plugins-official": true
+    "superpowers@claude-plugins-official": true
   }
 }
 ```
-
-플러그인에 API 키 등 민감 정보가 필요하면 `.mcp.json.example`을 참고해서 `.mcp.json` 작성:
-```bash
-cp .mcp.json.example .mcp.json
-# .mcp.json 편집 후 실제 키 입력
-```
-
----
-
-## MCP 서버 설정
-
-`.mcp.json.example`을 복사해서 실제 값으로 채웁니다:
-
-```bash
-cp .mcp.json.example .mcp.json
-```
-
-`.mcp.json`은 gitignore 처리되어 있으므로 커밋되지 않습니다.
 
 ---
 
