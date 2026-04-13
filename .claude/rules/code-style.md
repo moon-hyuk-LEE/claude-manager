@@ -1,3 +1,7 @@
+---
+description: "코드를 작성하기 전 반드시 확인해야 할 사항"
+---
+
 # 코딩 스타일
 
 ## 불변성 (중요)
@@ -26,7 +30,66 @@
 - 모든 레벨에서 에러를 명시적으로 처리
 - UI 코드에서는 사용자 친화적인 에러 메시지 제공
 - 서버 측에서는 상세한 에러 컨텍스트 로깅
-- 에러를 절대 조용히 무시하지 않기
+
+### 의도적 묵살 (Intentional Ignore)
+
+에러를 무시해야 할 경우, **반드시 사용자에게 승인을 받은 후 변수명을 `ignored`로 지정하고 이유를 주석으로 명시**:
+
+```typescript
+try {
+  await cleanupTempFile(path)
+} catch (ignored) {
+  // 임시 파일이 이미 삭제된 경우에도 정상 흐름이므로 무시
+  // 이 오류가 상위 로직에 영향을 주지 않음을 확인함 (2026-04-02)
+}
+```
+
+```python
+try:
+    cleanup_temp_file(path)
+except FileNotFoundError as ignored:
+    # 임시 파일이 이미 삭제된 경우에도 정상 흐름이므로 무시
+    # 이 오류가 상위 로직에 영향을 주지 않음을 확인함 (2026-04-02)
+    pass
+```
+
+### Custom Error
+
+일반 `Error`를 throw하지 말고, 의미가 명확한 커스텀 에러를 정의해서 사용:
+
+```typescript
+// Bad
+throw new Error("not found")
+
+// Good
+class UserNotFoundError extends Error {
+  constructor(userId: string) {
+    super(`User not found: ${userId}`)
+    this.name = "UserNotFoundError"
+  }
+}
+```
+
+웹 프로그램의 경우 `statusCode`를 포함한 커스텀 에러 사용:
+
+```typescript
+class HttpError extends Error {
+  constructor(
+    public readonly statusCode: number,
+    message: string,
+  ) {
+    super(message)
+    this.name = "HttpError"
+  }
+}
+
+class UserNotFoundError extends HttpError {
+  constructor(userId: string) {
+    super(404, `User not found: ${userId}`)
+    this.name = "UserNotFoundError"
+  }
+}
+```
 
 ## 입력 유효성 검증
 

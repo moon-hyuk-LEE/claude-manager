@@ -16,7 +16,6 @@
 !scripts/
 !scripts/**
 !docs/
-!docs/**
 
 # ─── Claude (~/.claude junction target) ───────────────────────────────────────
 !.claude/
