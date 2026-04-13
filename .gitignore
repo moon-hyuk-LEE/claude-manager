@@ -1,0 +1,38 @@
+# Block everything by default
+*
+
+# ─── Repo meta ────────────────────────────────────────────────────────────────
+!.gitignore
+!README.md
+
+# ─── Secrets ──────────────────────────────────────────────────────────────────
+.env
+!.env.example
+
+# ─── MCP ──────────────────────────────────────────────────────────────────────
+!.mcp.json.example
+
+# ─── Scripts & Docs ───────────────────────────────────────────────────────────
+!scripts/
+!scripts/**
+!docs/
+!docs/**
+
+# ─── Claude (~/.claude junction target) ───────────────────────────────────────
+!.claude/
+!.claude/CLAUDE.md
+!.claude/.claudeignore
+!.claude/settings.json
+.claude/settings.local.json
+
+!.claude/skills/
+!.claude/skills/**
+!.claude/commands/
+!.claude/commands/**
+!.claude/rules/
+!.claude/rules/**
+
+# ─── Codex (~/.codex junction target) ─────────────────────────────────────────
+!.codex/
+!.codex/AGENTS.md
+!config.toml

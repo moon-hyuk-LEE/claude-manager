@@ -1,0 +1,18 @@
+# Claude runtime files - Claude가 읽지 않아도 되는 파일들
+history.jsonl
+stats-cache.json
+backups/
+cache/
+file-history/
+ide/
+paste-cache/
+plans/
+plugins/
+powerline/
+projects/
+session-env/
+sessions/
+shell-snapshots/
+tasks/
+*.bak
+.credentials.json
